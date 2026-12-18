@@ -1,0 +1,24 @@
+---
+/**
+ * Placeholder logo mark: a Pittsburgh arch bridge with a note above it.
+ * A member artist is drawing the official logo; replace this file's SVG
+ * when it arrives (and public/favicon.svg). The viewBox starts at y = -12
+ * so the note's stem, which rises above the arch, is not clipped.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 -12 80 68" fill="none" aria-hidden="true" focusable="false">
+  <path d="M4 48 Q20 12 40 12 Q60 12 76 48" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+  <line x1="0" y1="48" x2="80" y2="48" stroke="currentColor" stroke-width="3" stroke-linecap="round"></line>
+  <line x1="20" y1="28" x2="20" y2="48" stroke="currentColor" stroke-width="1.5" opacity="0.55"></line>
+  <line x1="32" y1="18" x2="32" y2="48" stroke="currentColor" stroke-width="1.5" opacity="0.55"></line>
+  <line x1="48" y1="18" x2="48" y2="48" stroke="currentColor" stroke-width="1.5" opacity="0.55"></line>
+  <line x1="60" y1="28" x2="60" y2="48" stroke="currentColor" stroke-width="1.5" opacity="0.55"></line>
+  <ellipse cx="42" cy="4" rx="4.5" ry="3.5" fill="currentColor" transform="rotate(-15 42 4)"></ellipse>
+  <line x1="46" y1="3" x2="46" y2="-10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+  <path d="M0 54 Q10 51 20 54 Q30 57 40 54 Q50 51 60 54 Q70 57 80 54" stroke="currentColor" stroke-width="1.2" opacity="0.35"></path>
+</svg>

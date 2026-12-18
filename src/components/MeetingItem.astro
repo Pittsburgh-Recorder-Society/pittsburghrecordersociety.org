@@ -1,0 +1,29 @@
+---
+/**
+ * A regular Sunday meeting in an event list, styled like EventItem so the
+ * two interleave. Carries `data-last-day` for live-dates.ts, and
+ * `data-hide-if-next-meeting` so it disappears once it becomes the meeting
+ * the home page hero already features.
+ */
+import DateLeaf from './DateLeaf.astro';
+import { type CalendarDate, formatDate, formatWallTimeRange, toIsoDate } from '../lib/calendar';
+import { sundayMeetings } from '../data/society';
+import { url } from '../utils/url';
+
+interface Props {
+  date: CalendarDate;
+}
+const { date } = Astro.props;
+---
+
+<li class="flex gap-5 py-6" data-last-day={toIsoDate(date)} data-hide-if-next-meeting={toIsoDate(date)}>
+  <DateLeaf date={date} />
+  <div class="min-w-0">
+    <h3 class="text-xl">
+      <a class="link no-underline hover:underline" href={url('/meetings')}>Monthly meeting</a>
+    </h3>
+    <p class="mt-1 text-ink-soft">
+      {formatDate(date, 'full')}, {formatWallTimeRange(sundayMeetings.start, sundayMeetings.end)}
+    </p>
+  </div>
+</li>

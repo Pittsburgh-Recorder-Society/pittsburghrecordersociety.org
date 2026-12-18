@@ -1,0 +1,30 @@
+---
+/**
+ * One event in a list. Carries `data-last-day` so live-dates.ts can move it
+ * to the past list after the day it ends.
+ */
+import DateLeaf from './DateLeaf.astro';
+import { toIsoDate } from '../lib/calendar';
+import { type SiteEvent, describeTiming, eventTiming, firstDay, lastDay } from '../lib/site-events';
+import { url } from '../utils/url';
+
+interface Props {
+  event: SiteEvent;
+  /** Omit the description, for tight lists. */
+  brief?: boolean;
+}
+const { event, brief = false } = Astro.props;
+const timing = eventTiming(event);
+---
+
+<li class="flex gap-5 py-6" data-last-day={toIsoDate(lastDay(timing))}>
+  <DateLeaf date={firstDay(timing)} />
+  <div class="min-w-0">
+    <h3 class="text-xl">
+      <a class="link no-underline hover:underline" href={url(`/events/${event.id}`)}>{event.data.title}</a>
+    </h3>
+    <p class="mt-1 text-ink-soft">{describeTiming(timing)}</p>
+    {event.data.location !== undefined && !brief && <p class="text-ink-muted">{event.data.location}</p>}
+    {!brief && <p class="mt-2 max-w-measure">{event.data.description}</p>}
+  </div>
+</li>

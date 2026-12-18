@@ -1,0 +1,34 @@
+---
+/**
+ * The order of a Sunday meeting afternoon. This genuinely is a sequence in
+ * time, so it is set as a timeline with the clock in the left column.
+ */
+import { formatWallTime, formatWallTimeRange } from '../lib/calendar';
+import { sundayMeetings } from '../data/society';
+
+interface Props {
+  /** `compact` drops the descriptions, for the home page. */
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<ol class="divide-y divide-rule border-y border-rule">
+  {
+    sundayMeetings.segments.map((s) => (
+      <li class="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[11rem_1fr]">
+        <p class="font-display text-xl text-rubric tabular-nums">
+          {s.end === undefined ? `From ${formatWallTime(s.start)}` : formatWallTimeRange(s.start, s.end)}
+        </p>
+        <div>
+          <p class="font-medium">
+            {s.title}
+            {s.leader !== undefined && <span class="font-normal text-ink-soft"> with {s.leader}</span>}
+          </p>
+          <p class="text-ink-muted">{s.room}</p>
+          {!compact && <p class="mt-1 max-w-measure text-ink-soft">{s.detail}</p>}
+        </div>
+      </li>
+    ))
+  }
+</ol>

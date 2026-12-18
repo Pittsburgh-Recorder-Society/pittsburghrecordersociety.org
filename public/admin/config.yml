@@ -44,7 +44,16 @@ collections:
           date_format: YYYY-MM-DD, time_format: false, picker_utc: true }
       - { label: End Date, name: endDate, widget: datetime,
           date_format: YYYY-MM-DD, time_format: false, picker_utc: true,
-          required: false, hint: "Only needed for multi-day events." }
+          required: false,
+          hint: "Only for multi-day events such as a workshop weekend. Leave the times below empty for those." }
+      # Times are plain 24-hour text so they mean Pittsburgh time regardless
+      # of the editor's computer clock. The site shows them as "2:00 PM".
+      - { label: Start Time, name: startTime, widget: string, required: false,
+          pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', "Use 24-hour time, such as 14:00 for 2 PM"],
+          hint: "24-hour time, such as 14:00 for 2 PM. Leave empty for an all-day event." }
+      - { label: End Time, name: endTime, widget: string, required: false,
+          pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', "Use 24-hour time, such as 17:00 for 5 PM"],
+          hint: "24-hour time, such as 17:00 for 5 PM." }
       - { label: Location, name: location, widget: string, required: false,
           default: "First United Methodist Church, 5401 Centre Avenue, Pittsburgh, PA 15232" }
       - { label: Description, name: description, widget: text,

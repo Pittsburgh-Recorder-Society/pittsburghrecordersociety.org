@@ -1,0 +1,77 @@
+---
+/**
+ * Every Sunday meeting of the season as a row of calendar leaves.
+ *
+ * Each leaf carries `data-meeting-day`; live-dates.ts sets `data-state` to
+ * past, next, or later from the reader's clock, and the `data-[state=...]`
+ * variants below style it. The build-time state is rendered too, so the
+ * page is correct without JavaScript. A meeting with its own announcement
+ * (a themed month, the season finale) links to it.
+ */
+import { compareDates, formatDate, monthName, sameDate, toIsoDate } from '../lib/calendar';
+import {
+  type SiteEvent,
+  announcementsByDate,
+  buildToday,
+  nextMeeting,
+  seasonMeetings,
+} from '../lib/site-events';
+import { url } from '../utils/url';
+
+interface Props {
+  events: readonly SiteEvent[];
+}
+const { events } = Astro.props;
+
+const today = buildToday();
+const next = nextMeeting(today);
+const meetings = seasonMeetings(today);
+const announcements = announcementsByDate(events);
+const first = meetings[0];
+const last = meetings[meetings.length - 1];
+const stateOf = (d: typeof next) => (sameDate(d, next) ? 'next' : compareDates(d, today) < 0 ? 'past' : 'later');
+---
+
+{
+  first !== undefined && last !== undefined && (
+    <section aria-labelledby="season-heading">
+      <h2 id="season-heading" class="text-2xl">
+        The {first.year} to {last.year} season
+      </h2>
+      <ol class="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
+        {meetings.map((d) => {
+          const announcement = announcements.get(toIsoDate(d));
+          const leaf = (
+            <>
+              <span class="sr-only">
+                {formatDate(d, 'full')}
+                {announcement !== undefined && `: ${announcement.data.title}`}
+              </span>
+              <span class="block text-sm font-medium" aria-hidden="true">{monthName(d, 'short')}</span>
+              <span class="mt-1 block font-display text-3xl leading-none" aria-hidden="true">{d.day}</span>
+              <span class="mt-2 hidden text-sm font-medium text-rubric group-data-[state=next]:block">Next</span>
+            </>
+          );
+          return (
+            <li
+              class="group rounded-[3px] border border-rule bg-white p-3 text-center data-[state=next]:border-2 data-[state=next]:border-rubric data-[state=past]:bg-transparent data-[state=past]:text-ink-muted"
+              data-meeting-day={toIsoDate(d)}
+              data-state={stateOf(d)}
+            >
+              {announcement === undefined ? (
+                leaf
+              ) : (
+                <a href={url(`/events/${announcement.id}`)} class="block underline decoration-rubric underline-offset-4">
+                  {leaf}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {meetings.some((d) => announcements.has(toIsoDate(d))) && (
+        <p class="mt-4 text-ink-muted">Underlined dates have their own announcement.</p>
+      )}
+    </section>
+  )
+}

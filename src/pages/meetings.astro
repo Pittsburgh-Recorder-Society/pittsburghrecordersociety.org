@@ -1,136 +1,171 @@
 ---
+/**
+ * Meetings: everything a first-time visitor needs, in the order they need
+ * it: when (season calendar), what happens (the afternoon), where (map),
+ * what to bring, and common questions.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { url } from '../utils/url';
+import PageHeader from '../components/PageHeader.astro';
+import SeasonCalendar from '../components/SeasonCalendar.astro';
+import SundayProgram from '../components/SundayProgram.astro';
+import VenueMap from '../components/VenueMap.astro';
+import { getCollection } from 'astro:content';
+import { formatWallTimeRange } from '../lib/calendar';
+import { buildToday, nextMeeting } from '../lib/site-events';
+import { sundayMeetingEvent } from '../lib/structured-data';
+import { beginnerSession, contact, dues, phoneHref, saturdaySessions, sundayMeetings, whatToBring } from '../data/society';
+import { absoluteUrl, url } from '../utils/url';
+
+const events = await getCollection('events');
+const next = nextMeeting(buildToday());
+const calendarFeed = absoluteUrl('/calendar.ics', Astro.site);
+const webcal = calendarFeed.href.replace(/^https?:/, 'webcal:');
+
+interface Question {
+  readonly question: string;
+  readonly answer: string;
+}
+
+const QUESTIONS: readonly Question[] = [
+  {
+    question: 'I’ve never played, or haven’t played in years. Can I come?',
+    answer: `Yes. ${beginnerSession.leader} works with beginners and returning players in the ${beginnerSession.room.toLowerCase()} from ${formatWallTimeRange(
+      beginnerSession.start,
+      beginnerSession.end,
+    )} at every Sunday meeting.`,
+  },
+  {
+    question: 'I don’t have a recorder yet.',
+    answer: 'Get in touch before you come and we’ll help you get started.',
+  },
+  {
+    question: 'Do I need to join before visiting?',
+    answer: `No. Visitors are always welcome. If you decide to join, dues are $${dues.adult} a year ($${dues.student} for students), and you can join at any meeting.`,
+  },
+  {
+    question: 'What music do you play?',
+    answer:
+      'A wide range from medieval through contemporary, often with a seasonal theme: Celtic tunes in March, holiday music in December. Music is provided, with parts for every level and instrument size.',
+  },
+];
 ---
 
-<BaseLayout title="Meetings" description="Pittsburgh Recorder Society meeting schedule, location, and what to expect.">
-  <section class="max-w-4xl mx-auto px-4 py-12 md:py-16">
-    <h1 class="font-heading text-4xl font-bold text-primary-900 mb-2">Meetings</h1>
-    <div class="h-px w-24 bg-gold-400 mb-10"></div>
+<BaseLayout
+  title="Meetings"
+  description="Pittsburgh Recorder Society meets the 3rd Sunday of each month, September to May, 2 to 5 PM in Shadyside. Season dates, the afternoon’s program, directions, and what to bring."
+  structuredData={[sundayMeetingEvent(next, absoluteUrl('/meetings', Astro.site))]}
+>
+  <PageHeader title="Meetings">
+    <p>
+      We meet on the 3rd Sunday of each month, September through May, from {
+        formatWallTimeRange(sundayMeetings.start, sundayMeetings.end)
+      }, at {sundayMeetings.venue.name} in {sundayMeetings.venue.neighborhood}. Visitors are always welcome.
+    </p>
+  </PageHeader>
 
-    <!-- Sunday Meetings -->
-    <div class="mb-12">
-      <h2 class="font-heading text-2xl font-bold text-primary-900 mb-4">Sunday Meetings</h2>
-      <div class="bg-white border-2 border-gold-300 rounded-xl p-6">
-        <p class="text-lg font-semibold text-primary-900 mb-2">
-          3rd Sunday of each month, September through May
-        </p>
-        <p class="text-primary-700 mb-1">
-          <strong>First United Methodist Church of Pittsburgh</strong>
-        </p>
-        <p class="text-primary-700 mb-4">
-          5401 Centre Avenue, Pittsburgh, PA 15232
-        </p>
-        <div class="space-y-2 text-primary-700 pt-3 border-t border-gold-200">
-          <p><strong>2:00 – 3:00 PM</strong> — Beginners and refreshers with Fred Moyes <span class="text-primary-500">(chapel)</span></p>
-          <p><strong>2:30 PM</strong> — Technique class with Mike Domain <span class="text-primary-500">(parlor)</span></p>
-          <p><strong>3:00 – 5:00 PM</strong> — Group playing, all levels <span class="text-primary-500">(parlor)</span></p>
-        </div>
-      </div>
-    </div>
+  <div class="mx-auto max-w-page space-y-20 px-5 py-14 md:px-8 md:py-16">
+    <SeasonCalendar events={events} />
 
-    <!-- Saturday Sessions -->
-    <div class="mb-12">
-      <h2 class="font-heading text-2xl font-bold text-primary-900 mb-4">Saturday Sessions</h2>
-      <div class="bg-white border border-primary-200 rounded-xl p-6">
-        <p class="text-lg font-semibold text-primary-900 mb-2">
-          3rd Saturday of each month, September through May
-        </p>
-        <p class="text-primary-700 mb-1">
-          <strong>10:00 AM – 12:00 PM</strong>
-        </p>
-        <p class="text-primary-700">
-          Hosted at a member's home in Allison Park. A more intimate setting for playing together.
-          <a href={url('/contact')} class="text-teal-700 hover:text-teal-500 underline decoration-teal-300 underline-offset-2">Contact us</a> for the address and directions.
-        </p>
-      </div>
-    </div>
-
-    <!-- Map -->
-    <div class="mb-12">
-      <h2 class="font-heading text-2xl font-bold text-primary-900 mb-4">Sunday Location</h2>
-      <div class="rounded-lg overflow-hidden border border-primary-200">
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3036.5!2d-79.9319!3d40.4527!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8834f22c42a6e5b7%3A0x8e4a6d8e1a7c9e0!2s5401+Centre+Ave%2C+Pittsburgh%2C+PA+15232!5e0!3m2!1sen!2sus!4v1700000000000"
-          width="100%"
-          height="300"
-          style="border:0;"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          title="Map showing First United Methodist Church location"
-        ></iframe>
-      </div>
-    </div>
-
-    <!-- What to Expect -->
-    <div class="mb-12">
-      <h2 class="font-heading text-2xl font-bold text-primary-900 mb-4">What to Expect</h2>
-      <p class="text-primary-700 mb-6 leading-relaxed">
-        Our meetings are relaxed, welcoming gatherings where recorder players of all
-        levels come together to make music. Sunday meetings often have a seasonal theme
-        — Celtic tunes for St. Patrick's Day, holiday music in December, and more.
+    <section aria-labelledby="subscribe-heading" class="no-print rounded-[3px] border border-rule bg-vellum p-6 md:p-8">
+      <h2 id="subscribe-heading" class="text-xl md:text-2xl">Keep the dates in your own calendar</h2>
+      <p class="mt-3 max-w-measure text-ink-soft">
+        Subscribe once and every meeting and event appears in your phone or computer calendar, updated whenever we
+        change something.
       </p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white rounded-lg p-5 border border-primary-200">
-          <h3 class="font-heading font-bold text-primary-900 mb-2">Beginners &amp; Refreshers</h3>
-          <p class="text-sm text-primary-700 leading-relaxed">
-            Fred Moyes works with new and developing players in the chapel on
-            fundamentals — tone production, fingering, reading music, and playing
-            in a group. Supportive and no-pressure.
-          </p>
-        </div>
-        <div class="bg-white rounded-lg p-5 border border-primary-200">
-          <h3 class="font-heading font-bold text-primary-900 mb-2">Technique Class</h3>
-          <p class="text-sm text-primary-700 leading-relaxed">
-            Mike Domain teaches technique in the parlor starting at 2:30 — a great
-            option for players who want to sharpen specific skills.
-          </p>
-        </div>
-        <div class="bg-white rounded-lg p-5 border border-primary-200">
-          <h3 class="font-heading font-bold text-primary-900 mb-2">Group Playing</h3>
-          <p class="text-sm text-primary-700 leading-relaxed">
-            Everyone joins together at 3:00 for the main session — playing a variety
-            of pieces from medieval to modern. Music is provided, with parts for all
-            levels and instrument sizes.
-          </p>
-        </div>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a class="button button-ink" href={webcal}>Subscribe on this device</a>
+        <a class="button button-outline" href={url('/calendar.ics')}>Download calendar file</a>
       </div>
-    </div>
+      <details class="mt-5 max-w-measure text-ink-soft">
+        <summary class="cursor-pointer font-medium text-ink">Using Google Calendar?</summary>
+        <p class="mt-2">
+          In Google Calendar on a computer, choose <strong>Other calendars</strong>, then <strong>From URL</strong>, and
+          paste this address:
+        </p>
+        <p class="mt-2 rounded-[3px] border border-rule bg-white px-3 py-2 break-all select-all">{calendarFeed.href}</p>
+      </details>
+    </section>
 
-    <!-- What to Bring -->
-    <div class="mb-12">
-      <h2 class="font-heading text-2xl font-bold text-primary-900 mb-4">What to Bring</h2>
-      <ul class="space-y-3 text-primary-700">
-        <li class="flex gap-3">
-          <span class="text-gold-500 mt-0.5">&#9835;</span>
-          <span><strong>Your recorder(s)</strong> — Any size is welcome! Soprano, alto, tenor, bass, and others.</span>
-        </li>
-        <li class="flex gap-3">
-          <span class="text-gold-500 mt-0.5">&#9835;</span>
-          <span><strong>A music stand</strong> — We have a few extras, but bringing your own is helpful.</span>
-        </li>
-        <li class="flex gap-3">
-          <span class="text-gold-500 mt-0.5">&#9835;</span>
-          <span><strong>A pencil</strong> — For marking music.</span>
-        </li>
+    <section aria-labelledby="program-heading" class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <div>
+        <h2 id="program-heading" class="text-2xl md:text-3xl">A Sunday afternoon</h2>
+        <p class="mt-4 max-w-measure text-ink-soft">
+          Meetings are relaxed. Come for the coaching, the playing, or both. Many meetings have a seasonal theme.
+        </p>
+      </div>
+      <SundayProgram />
+    </section>
+
+    <section aria-labelledby="where-heading" class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <div>
+        <h2 id="where-heading" class="text-2xl md:text-3xl">Where</h2>
+        <p class="mt-4 max-w-measure text-ink-soft">
+          {sundayMeetings.venue.name}, in {sundayMeetings.venue.neighborhood}. Beginners meet in the chapel; the
+          technique class and group playing are in the parlor.
+        </p>
+      </div>
+      <VenueMap venue={sundayMeetings.venue} />
+    </section>
+
+    <section aria-labelledby="bring-heading" class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <h2 id="bring-heading" class="text-2xl md:text-3xl">What to bring</h2>
+      <ul class="divide-y divide-rule border-y border-rule">
+        {
+          whatToBring.map((b) => (
+            <li class="py-4">
+              <p class="font-medium">{b.item}</p>
+              <p class="text-ink-soft">{b.note}</p>
+            </li>
+          ))
+        }
       </ul>
-      <p class="mt-4 text-primary-600 text-sm">
-        Don't have a recorder yet? <a href={url('/contact')} class="text-teal-700 hover:text-teal-500 underline decoration-teal-300 underline-offset-2">Contact us</a>
-        — we can help you get started.
-      </p>
-    </div>
+    </section>
 
-    <!-- Visitors -->
-    <div class="bg-teal-50 border border-teal-200 rounded-xl p-6">
-      <h2 class="font-heading text-xl font-bold text-primary-900 mb-3">Visitors Welcome!</h2>
-      <p class="text-primary-700 leading-relaxed">
-        You're always welcome to visit a meeting before deciding to join. There's no
-        obligation — just come and play with us! Annual membership dues are $30
-        ($20 for students). Questions? Contact Helen Thornton at
-        <a href="mailto:tharphappy@aol.com" class="text-teal-700 hover:text-teal-500 underline decoration-teal-300 underline-offset-2">tharphappy@aol.com</a>
-        or call 412-418-3890.
+    <section aria-labelledby="saturday-heading" class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <div>
+        <h2 id="saturday-heading" class="text-2xl md:text-3xl">Saturday sessions</h2>
+      </div>
+      <div class="max-w-measure">
+        <p class="text-lg">
+          {saturdaySessions.description}, {formatWallTimeRange(saturdaySessions.start, saturdaySessions.end)}.
+        </p>
+        <p class="mt-3 text-ink-soft">
+          A smaller group playing at a member’s home in {saturdaySessions.locality}.
+          <a class="link" href={url('/contact')}>Contact us</a> for the address and directions.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="faq-heading" class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <h2 id="faq-heading" class="text-2xl md:text-3xl">Questions newcomers ask</h2>
+      <div class="divide-y divide-rule border-y border-rule">
+        {
+          QUESTIONS.map((q) => (
+            <details class="group py-4">
+              <summary class="flex cursor-pointer list-none items-start justify-between gap-4 font-medium">
+                {q.question}
+                <span class="font-display text-2xl leading-none text-rubric transition-transform group-open:rotate-45" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <p class="mt-3 max-w-measure text-ink-soft">{q.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="rounded-[3px] bg-rubric-soft p-6 md:p-8">
+      <h2 class="text-xl md:text-2xl">Anything else?</h2>
+      <p class="mt-3 max-w-measure">
+        Ask {contact.name}, our {contact.role.toLowerCase()}, at
+        <a class="link" href={`mailto:${contact.email}`}>{contact.email}</a>{' or '}
+        <a class="link whitespace-nowrap" href={phoneHref(contact)}>{contact.phone}</a>.
       </p>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
+
+<script>
+  import '../scripts/live-dates';
+</script>

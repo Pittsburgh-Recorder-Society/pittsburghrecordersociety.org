@@ -1,111 +1,124 @@
 ---
-import { url } from '../utils/url';
+/**
+ * Site header: wordmark and navigation.
+ *
+ * The current section is marked with `aria-current="page"` and a red rule,
+ * so screen readers and sighted readers get the same signal. On small
+ * screens the links collapse behind a disclosure button; the menu also
+ * closes with Escape and returns focus to the button.
+ */
+import LogoMark from './LogoMark.astro';
+import { type SitePath, isInSection, pathWithinSite, url } from '../utils/url';
 
-const navLinks = [
-  { href: url('/'), label: 'Home' },
-  { href: url('/about'), label: 'About' },
-  { href: url('/meetings'), label: 'Meetings' },
-  { href: url('/events'), label: 'Events' },
-  { href: url('/resources'), label: 'Resources' },
-  { href: url('/blog'), label: 'News' },
-  { href: url('/contact'), label: 'Contact' },
+interface NavItem {
+  readonly path: SitePath;
+  readonly label: string;
+}
+
+const NAV: readonly NavItem[] = [
+  { path: '/meetings', label: 'Meetings' },
+  { path: '/events', label: 'Events' },
+  { path: '/blog', label: 'News' },
+  { path: '/resources', label: 'Resources' },
+  { path: '/about', label: 'About' },
+  { path: '/contact', label: 'Contact' },
 ];
 
-const currentPath = Astro.url.pathname;
+const current = pathWithinSite(Astro.url.pathname);
 ---
 
-<header class="bg-primary-900 text-white">
-  <nav class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-    <a href={url('/')} class="flex items-center gap-3 group">
-      <!-- Bridge + note logo mark (placeholder until official logo) -->
-      <svg class="w-12 h-9 text-gold-400 transition-transform group-hover:scale-105 shrink-0" viewBox="0 0 80 56" fill="none" aria-hidden="true">
-        <path d="M4 48 Q20 12 40 12 Q60 12 76 48" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-        <line x1="0" y1="48" x2="80" y2="48" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-        <line x1="20" y1="28" x2="20" y2="48" stroke="currentColor" stroke-width="1.5" opacity="0.5" />
-        <line x1="32" y1="18" x2="32" y2="48" stroke="currentColor" stroke-width="1.5" opacity="0.5" />
-        <line x1="48" y1="18" x2="48" y2="48" stroke="currentColor" stroke-width="1.5" opacity="0.5" />
-        <line x1="60" y1="28" x2="60" y2="48" stroke="currentColor" stroke-width="1.5" opacity="0.5" />
-        <ellipse cx="42" cy="6" rx="4.5" ry="3.5" fill="currentColor" transform="rotate(-15 42 6)" />
-        <line x1="46" y1="5" x2="46" y2="-10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        <path d="M0 54 Q10 51 20 54 Q30 57 40 54 Q50 51 60 54 Q70 57 80 54" stroke="currentColor" stroke-width="1.2" opacity="0.3" />
-      </svg>
-      <div>
-        <div class="font-heading text-lg font-bold leading-tight tracking-wide">Pittsburgh</div>
-        <div class="font-heading text-lg font-bold leading-tight tracking-wide">Recorder Society</div>
-      </div>
+<header data-site-header class="border-b border-rule bg-paper">
+  <div class="mx-auto flex max-w-page items-center justify-between gap-4 px-5 py-4 md:px-8">
+    <a href={url('/')} class="group flex min-w-0 items-center gap-2 no-underline sm:gap-3" aria-label="Pittsburgh Recorder Society, home">
+      <LogoMark class="h-8 w-11 shrink-0 text-gold-deep sm:h-10 sm:w-14" />
+      <span class="font-display text-xl leading-none text-ink md:text-[1.375rem]">
+        Pittsburgh <span class="whitespace-nowrap">Recorder Society</span>
+      </span>
     </a>
 
-    <!-- Desktop nav -->
-    <ul class="hidden md:flex gap-1">
-      {navLinks.map(({ href, label }) => {
-        const isActive = href === '/'
-          ? currentPath === '/'
-          : currentPath.startsWith(href);
-        return (
-          <li>
-            <a
-              href={href}
-              class:list={[
-                'px-3 py-2 rounded text-sm font-medium tracking-wide transition-colors',
-                isActive
-                  ? 'bg-primary-700 text-gold-300'
-                  : 'text-primary-200 hover:text-gold-300 hover:bg-primary-800',
-              ]}
-            >
-              {label}
-            </a>
-          </li>
-        );
-      })}
-    </ul>
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex gap-1">
+        {
+          NAV.map(({ path, label }) => {
+            const active = isInSection(current, path);
+            return (
+              <li>
+                <a
+                  href={url(path)}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'block border-b-2 px-3 py-2 text-[1.0625rem] font-medium transition-colors',
+                    active ? 'border-rubric text-ink' : 'border-transparent text-ink-soft hover:border-rule hover:text-ink',
+                  ]}
+                >
+                  {label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
 
-    <!-- Mobile menu button -->
     <button
-      id="mobile-menu-btn"
-      class="md:hidden p-2 rounded hover:bg-primary-800 transition-colors"
-      aria-label="Toggle navigation menu"
+      type="button"
+      data-menu-button
+      class="flex shrink-0 items-center gap-2 rounded-[3px] border border-rule px-3 py-2 font-medium text-ink lg:hidden"
       aria-expanded="false"
+      aria-controls="mobile-menu"
     >
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"></path>
       </svg>
+      Menu
     </button>
-  </nav>
+  </div>
 
-  <!-- Mobile nav -->
-  <div id="mobile-menu" class="hidden md:hidden border-t border-primary-700">
-    <ul class="px-4 py-2 space-y-1">
-      {navLinks.map(({ href, label }) => {
-        const isActive = href === '/'
-          ? currentPath === '/'
-          : currentPath.startsWith(href);
-        return (
+  <nav id="mobile-menu" aria-label="Main" class="hidden border-t border-rule lg:hidden" data-menu>
+    <ul class="mx-auto max-w-page px-5 py-2">
+      <li>
+        <a
+          href={url('/')}
+          aria-current={current === '/' ? 'page' : undefined}
+          class="block border-l-2 border-transparent py-3 pl-3 text-lg aria-[current=page]:border-rubric"
+          >Home</a
+        >
+      </li>
+      {
+        NAV.map(({ path, label }) => (
           <li>
             <a
-              href={href}
-              class:list={[
-                'block px-3 py-2 rounded text-sm font-medium transition-colors',
-                isActive
-                  ? 'bg-primary-700 text-gold-300'
-                  : 'text-primary-200 hover:text-gold-300 hover:bg-primary-800',
-              ]}
+              href={url(path)}
+              aria-current={isInSection(current, path) ? 'page' : undefined}
+              class="block border-l-2 border-transparent py-3 pl-3 text-lg aria-[current=page]:border-rubric"
             >
               {label}
             </a>
           </li>
-        );
-      })}
+        ))
+      }
     </ul>
-  </div>
-  <div class="h-1 bg-gradient-to-r from-gold-500 via-teal-600 to-gold-500"></div>
+  </nav>
 </header>
 
 <script>
-  const btn = document.getElementById('mobile-menu-btn');
-  const menu = document.getElementById('mobile-menu');
-  btn?.addEventListener('click', () => {
-    const expanded = btn.getAttribute('aria-expanded') === 'true';
-    btn.setAttribute('aria-expanded', String(!expanded));
-    menu?.classList.toggle('hidden');
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  function setOpen(open: boolean): void {
+    if (button === null || menu === null) return;
+    button.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('hidden', !open);
+  }
+
+  button?.addEventListener('click', () => {
+    setOpen(button.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && button?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      button.focus();
+    }
   });
 </script>

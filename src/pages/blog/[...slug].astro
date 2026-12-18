@@ -1,19 +1,52 @@
 ---
+/** One news post, with links to the neighboring posts. */
 import PostLayout from '../../layouts/PostLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { formatDate, toIsoDate } from '../../lib/calendar';
+import { type NewsPost, newestFirst } from '../../lib/site-events';
+import { url } from '../../utils/url';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
+  const posts = (await getCollection('blog')).sort(newestFirst);
+  return posts.map((post, i) => ({
     params: { slug: post.id },
-    props: { post },
+    // Newest first, so the previous index is the newer post.
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
   }));
 }
 
-const { post } = Astro.props;
+interface Props {
+  post: NewsPost;
+  newer: NewsPost | undefined;
+  older: NewsPost | undefined;
+}
+
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<PostLayout title={post.data.title} description={post.data.description} date={post.data.date}>
+<PostLayout title={post.data.title} description={post.data.description} backLink={{ path: '/blog', label: 'All news' }} dropCap>
+  <p slot="meta">
+    <time datetime={toIsoDate(post.data.date)}>{formatDate(post.data.date, 'long')}</time>
+    {post.data.author !== undefined && <span>, by {post.data.author}</span>}
+  </p>
   <Content />
+  {
+    (newer !== undefined || older !== undefined) && (
+      <nav slot="after" aria-label="More news" class="no-print mt-16 grid max-w-[44rem] gap-6 border-t border-rule pt-8 sm:grid-cols-2">
+        {older !== undefined && (
+          <a class="group block" href={url(`/blog/${older.id}`)}>
+            <span class="text-ink-muted">Earlier</span>
+            <span class="mt-1 block font-display text-xl group-hover:text-rubric">{older.data.title}</span>
+          </a>
+        )}
+        {newer !== undefined && (
+          <a class="group block sm:col-start-2 sm:text-right" href={url(`/blog/${newer.id}`)}>
+            <span class="text-ink-muted">Later</span>
+            <span class="mt-1 block font-display text-xl group-hover:text-rubric">{newer.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
 </PostLayout>

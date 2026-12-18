@@ -1,50 +1,267 @@
+/*
+ * Design tokens and base styles (Tailwind v4, CSS-first configuration).
+ *
+ * The idea: a printed partbook from the age of consort music, set in
+ * Pittsburgh. Ink on paper, rubrication in red (early music printers ran a
+ * second pass of red ink for headings and initials), and the city's black
+ * and gold for the one bold moment, the next-meeting hero. See
+ * docs/ARCHITECTURE.md, "Design system", for the reasoning and rules.
+ *
+ * Contrast is checked by `npm run check:contrast` (scripts/check-contrast.ts),
+ * which reads these tokens and fails CI below WCAG AA. On paper: ink 15.5:1,
+ * ink-soft 9.0:1, ink-muted 5.6:1, rubric 7.1:1, gold-deep 5.1:1. On night:
+ * gold 6.7:1, paper 17:1.
+ */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
 @theme {
-  /* Primary — warm charcoal */
-  --color-primary-50: #f7f5f3;
-  --color-primary-100: #edeae6;
-  --color-primary-200: #d9d3cc;
-  --color-primary-300: #c0b7ab;
-  --color-primary-400: #a39888;
-  --color-primary-500: #8d7f6e;
-  --color-primary-600: #756758;
-  --color-primary-700: #5c5047;
-  --color-primary-800: #453c34;
-  --color-primary-900: #2c2420;
-  --color-primary-950: #1a1512;
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
 
-  /* Teal */
-  --color-teal-50: #f0f9f6;
-  --color-teal-100: #d4ede5;
-  --color-teal-200: #a9dbcb;
-  --color-teal-300: #75c4ac;
-  --color-teal-400: #4aaa8d;
-  --color-teal-500: #2d8f73;
-  --color-teal-600: #1f745c;
-  --color-teal-700: #1a5f4c;
-  --color-teal-800: #164d3e;
-  --color-teal-900: #123f33;
-  --color-teal-950: #0a2922;
+  /* Surfaces */
+  --color-paper: #fbf9f4;
+  --color-vellum: #f1ece0;
+  --color-rule: #dcd3c2;
+  --color-night: #191714;
+  --color-night-soft: #2a2622;
 
-  /* Gold */
-  --color-gold-50: #fdfaf1;
-  --color-gold-100: #f9f0d5;
-  --color-gold-200: #f2dea8;
-  --color-gold-300: #e9c873;
-  --color-gold-400: #dfae42;
-  --color-gold-500: #c4923a;
-  --color-gold-600: #a87530;
-  --color-gold-700: #8a5a28;
-  --color-gold-800: #6e4522;
-  --color-gold-900: #5a381d;
+  /* Text */
+  --color-ink: #22201c;
+  --color-ink-soft: #4a453d;
+  --color-ink-muted: #6b645a;
 
-  /* Fonts */
-  --font-heading: "Libre Baskerville", Georgia, serif;
-  --font-body: Montserrat, system-ui, sans-serif;
+  /* Accents */
+  --color-rubric: #9e2b22;
+  --color-rubric-soft: #f6e4df;
+  --color-gold: #c8962e;
+  --color-gold-light: #e2c47e;
+  --color-gold-deep: #8a6418;
 
-  /* Base font size — 18px for readability */
-  --text-base: 1.125rem;
-  --text-base--line-height: 1.75;
+
+  /*
+   * Type scale: a 19px body for older readers, stepping by a perfect fourth
+   * (4:3) for headings.
+   */
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.1875rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.375rem;
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.625rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 2.125rem;
+  --text-2xl--line-height: 1.15;
+  --text-3xl: 2.875rem;
+  --text-3xl--line-height: 1.08;
+  --text-4xl: 3.75rem;
+  --text-4xl--line-height: 1.02;
+  --text-5xl: 5rem;
+  --text-5xl--line-height: 0.98;
+
+  /* A comfortable reading measure, about 66 characters of body text. */
+  --container-measure: 38rem;
+  --container-page: 72rem;
+}
+
+/*
+ * Font families. --font-fell and --font-alegreya are defined by Astro's
+ * <Font> component (astro.config.ts `fonts`), including fallbacks. `inline`
+ * makes the font-display / font-body utilities reference those variables
+ * directly instead of resolving them here, where they don't exist yet.
+ */
+@theme inline {
+  --font-display: var(--font-fell);
+  --font-body: var(--font-alegreya);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 1.5rem;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    font-variant-numeric: lining-nums;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  /* One consistent, highly visible focus ring for keyboard users. */
+  :focus-visible {
+    outline: 3px solid var(--color-rubric);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--color-gold-light);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Body links: ink text, red underline that thickens on hover. */
+  .link {
+    color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-rubric);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-thickness 120ms ease;
+  }
+  .link:hover {
+    color: var(--color-rubric);
+    text-decoration-thickness: 2px;
+  }
+
+  /*
+   * A five-line musical staff drawn with gradients. The custom properties
+   * set the line color and gap; the element's height is exactly 5 lines.
+   */
+  .staff {
+    --staff-color: var(--color-gold);
+    --staff-gap: 0.9rem;
+    height: calc(var(--staff-gap) * 4 + 1px);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--staff-color) 0 1px,
+      transparent 1px var(--staff-gap)
+    );
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.25rem;
+    border-radius: 3px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+  .button-gold {
+    background: var(--color-gold);
+    color: var(--color-night);
+  }
+  .button-gold:hover {
+    background: var(--color-gold-light);
+  }
+  .button-ghost-dark {
+    border: 1px solid color-mix(in srgb, var(--color-paper) 45%, transparent);
+    color: var(--color-paper);
+  }
+  .button-ghost-dark:hover {
+    border-color: var(--color-gold-light);
+    color: var(--color-gold-light);
+  }
+  .button-ink {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .button-ink:hover {
+    background: var(--color-rubric);
+  }
+  .button-outline {
+    border: 1px solid var(--color-ink-muted);
+    color: var(--color-ink);
+  }
+  .button-outline:hover {
+    border-color: var(--color-rubric);
+    color: var(--color-rubric);
+  }
+
+  /*
+   * A rubricated initial on the first paragraph of a news post: the one
+   * place the red ink is used ornamentally, as a printer would have.
+   */
+  .drop-cap > p:first-of-type::first-letter {
+    float: left;
+    font-family: var(--font-display);
+    color: var(--color-rubric);
+    font-size: 3.6em;
+    line-height: 0.85;
+    padding: 0.08em 0.1em 0 0;
+  }
+}
+
+/*
+ * Long-form Markdown (news posts, event details).
+ *
+ * Deliberately *outside* any @layer: the typography plugin's `.prose`
+ * sits in Tailwind's `utilities` layer, and a later layer beats an earlier
+ * one regardless of specificity, so overrides inside `components` lose
+ * (the body text fell back to 16px and the bullets to grey). Unlayered
+ * styles beat every layer.
+ */
+.prose-prs {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-links: var(--color-ink);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-bullets: var(--color-rubric);
+  --tw-prose-counters: var(--color-rubric);
+  --tw-prose-quotes: var(--color-ink-soft);
+  --tw-prose-quote-borders: var(--color-gold);
+  --tw-prose-hr: var(--color-rule);
+  max-width: var(--container-measure);
+  font-size: var(--text-base);
+  line-height: 1.7;
+}
+.prose-prs :where(h2, h3) {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.prose-prs :where(a) {
+  text-decoration-color: var(--color-rubric);
+  text-underline-offset: 0.2em;
+  font-weight: 400;
+}
+.prose-prs :where(a):hover {
+  color: var(--color-rubric);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header[data-site-header] nav,
+  footer[data-site-footer],
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
 }

@@ -1,0 +1,21 @@
+---
+/** One news post in a list. */
+import { formatDate, toIsoDate } from '../lib/calendar';
+import type { NewsPost } from '../lib/site-events';
+import { url } from '../utils/url';
+
+interface Props {
+  post: NewsPost;
+  headingLevel?: 'h2' | 'h3';
+}
+const { post, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class="py-6">
+  <time class="text-ink-muted" datetime={toIsoDate(post.data.date)}>{formatDate(post.data.date, 'long')}</time>
+  <Heading class="mt-1 text-xl md:text-2xl">
+    <a class="link no-underline hover:underline" href={url(`/blog/${post.id}`)}>{post.data.title}</a>
+  </Heading>
+  <p class="mt-2 max-w-measure text-ink-soft">{post.data.description}</p>
+</li>

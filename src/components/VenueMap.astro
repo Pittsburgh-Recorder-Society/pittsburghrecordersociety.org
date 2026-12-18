@@ -1,0 +1,33 @@
+---
+/**
+ * Map of a venue with a plain-text address and a directions link beside it,
+ * so the address is usable even if the embedded map fails to load.
+ * Uses Google's keyless `output=embed` query form, resolved from the
+ * address text; no coordinates are hard-coded.
+ */
+import { type Venue, addressLine, directionsUrl, mapEmbedUrl } from '../data/society';
+
+interface Props {
+  venue: Venue;
+  height?: number;
+}
+const { venue, height = 320 } = Astro.props;
+---
+
+<figure class="overflow-hidden rounded-[3px] border border-rule bg-white">
+  <iframe
+    src={mapEmbedUrl(venue)}
+    width="100%"
+    height={height}
+    class="block border-0"
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    title={`Map of ${venue.name}`}></iframe>
+  <figcaption class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-rule px-4 py-3">
+    <span>
+      <span class="font-medium">{venue.name}</span><br />
+      <span class="text-ink-soft">{addressLine(venue.address)} ({venue.neighborhood})</span>
+    </span>
+    <a class="link font-medium" href={directionsUrl(venue)}>Get directions</a>
+  </figcaption>
+</figure>

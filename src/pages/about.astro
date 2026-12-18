@@ -1,103 +1,95 @@
 ---
+/** About: who we are, how long we've played, how to join, who runs things. */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { url } from '../utils/url';
+import PageHeader from '../components/PageHeader.astro';
 import leadership from '../data/leadership.json';
+import { MOTTO, dues, links } from '../data/society';
+import { url } from '../utils/url';
 ---
 
-<BaseLayout title="About" description="Learn about the Pittsburgh Recorder Society — our mission, history, and leadership.">
-  <section class="max-w-4xl mx-auto px-4 py-12 md:py-16">
-    <h1 class="font-heading text-4xl font-bold text-primary-900 mb-2">About Us</h1>
-    <div class="h-px w-24 bg-gold-400 mb-10"></div>
+<BaseLayout title="About" description="The Pittsburgh Recorder Society: a chapter of the American Recorder Society, playing consort music together since the 1960s.">
+  <PageHeader title="About us">
+    <p>
+      A place for recorder players of every level to play consort music together, welcoming players from across
+      western Pennsylvania.
+    </p>
+  </PageHeader>
 
-    <!-- Mission -->
-    <div class="mb-12">
-      <h2 class="font-heading text-2xl font-bold text-primary-900 mb-4">Our Mission</h2>
-      <p class="text-primary-700 mb-4 leading-relaxed">
-        The Pittsburgh Recorder Society is a perfect place for recorder players of all
-        levels to play consort music. We welcome players from across western Pennsylvania
-        and explore music spanning medieval to modern.
-      </p>
-      <p class="text-primary-700 leading-relaxed">
-        We are a chapter of the
-        <a href="https://americanrecorder.org" class="text-teal-700 hover:text-teal-500 underline decoration-teal-300 underline-offset-2" target="_blank" rel="noopener noreferrer">American Recorder Society</a>
-        (ARS), the membership organization for recorder players in the United States.
-      </p>
-    </div>
-
-    <!-- History -->
-    <div class="mb-12">
-      <h2 class="font-heading text-2xl font-bold text-primary-900 mb-4">History</h2>
-      <p class="text-primary-700 mb-4 leading-relaxed">
-        The Pittsburgh Recorder Society has been active since the 1960s, bringing together
-        recorder enthusiasts from across the greater Pittsburgh area. Over the decades,
-        we've grown from a small gathering of players into a vibrant community that meets
-        monthly throughout the playing season.
-      </p>
-      <p class="text-primary-700 leading-relaxed">
-        Our motto, <em class="text-teal-800">"Pastime with good company,"</em> comes from a song attributed to
-        Henry VIII — a fitting expression of the spirit of community and shared musical
-        enjoyment that defines our group.
-      </p>
-    </div>
-
-    <!-- What We Do -->
-    <div class="mb-12">
-      <h2 class="font-heading text-2xl font-bold text-primary-900 mb-4">What We Do</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-white rounded-lg p-5 border border-primary-200">
-          <h3 class="font-heading font-bold text-primary-900 mb-2">Monthly Meetings</h3>
-          <p class="text-sm text-primary-700 leading-relaxed">
-            We meet on the 3rd Sunday of each month from September through May for ensemble playing and musical fellowship.
-          </p>
-        </div>
-        <div class="bg-white rounded-lg p-5 border border-primary-200">
-          <h3 class="font-heading font-bold text-primary-900 mb-2">Beginner Coaching</h3>
-          <p class="text-sm text-primary-700 leading-relaxed">
-            Every meeting includes a dedicated hour of coaching for newer players with Music Director Fred Moyes.
-          </p>
-        </div>
-        <div class="bg-white rounded-lg p-5 border border-primary-200">
-          <h3 class="font-heading font-bold text-primary-900 mb-2">Group Playing</h3>
-          <p class="text-sm text-primary-700 leading-relaxed">
-            We play a wide range of music from medieval through contemporary, in ensembles from duets to large consorts.
-          </p>
-        </div>
-        <div class="bg-white rounded-lg p-5 border border-primary-200">
-          <h3 class="font-heading font-bold text-primary-900 mb-2">Special Events</h3>
-          <p class="text-sm text-primary-700 leading-relaxed">
-            Occasional workshops, play days, and performances throughout the season.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Membership -->
-    <div class="mb-12">
-      <h2 class="font-heading text-2xl font-bold text-primary-900 mb-4">Membership</h2>
-      <div class="bg-white border-2 border-gold-300 rounded-xl p-6">
-        <p class="text-primary-700 mb-4 leading-relaxed">
-          Annual dues are <strong class="text-primary-900">$30</strong> (or <strong class="text-primary-900">$20</strong> for students).
-          Visitors are always welcome to attend a meeting before deciding to join.
+  <div class="mx-auto max-w-page space-y-20 px-5 py-14 md:px-8 md:py-16">
+    <section class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16" aria-labelledby="history-heading">
+      <h2 id="history-heading" class="text-2xl md:text-3xl">Since the 1960s</h2>
+      <div class="max-w-measure space-y-4">
+        <p>
+          The Pittsburgh Recorder Society has been active since the 1960s, growing from a small gathering of players
+          into a community that meets monthly through the playing season. We are a chapter of the
+          <a class="link" href={links.ars}>American Recorder Society</a>, the membership organization for recorder
+          players in the United States.
         </p>
-        <p class="text-primary-700 leading-relaxed">
-          To join or renew your membership, come to any meeting or
-          <a href={url('/contact')} class="text-teal-700 hover:text-teal-500 underline decoration-teal-300 underline-offset-2">contact us</a> for details.
+        <p>We explore music spanning medieval to modern, in ensembles from duets to large consorts.</p>
+      </div>
+    </section>
+
+    <figure class="border-y border-rule py-12 text-center">
+      <blockquote class="font-display text-3xl text-ink md:text-4xl">“{MOTTO}”</blockquote>
+      <figcaption class="mx-auto mt-4 max-w-measure text-ink-soft">
+        Our motto comes from a song attributed to Henry VIII, a fitting description of what we do.
+      </figcaption>
+    </figure>
+
+    <section class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16" aria-labelledby="do-heading">
+      <h2 id="do-heading" class="text-2xl md:text-3xl">What we do</h2>
+      <dl class="divide-y divide-rule border-y border-rule">
+        <div class="py-4">
+          <dt class="font-medium">Monthly meetings</dt>
+          <dd class="mt-1 text-ink-soft">
+            The 3rd Sunday of each month, September through May. <a class="link" href={url('/meetings')}>Meeting details</a>
+          </dd>
+        </div>
+        <div class="py-4">
+          <dt class="font-medium">Beginner coaching</dt>
+          <dd class="mt-1 text-ink-soft">An hour for newer and returning players at every meeting.</dd>
+        </div>
+        <div class="py-4">
+          <dt class="font-medium">Group playing</dt>
+          <dd class="mt-1 text-ink-soft">Music from medieval through contemporary, with parts for every level.</dd>
+        </div>
+        <div class="py-4">
+          <dt class="font-medium">Special events</dt>
+          <dd class="mt-1 text-ink-soft">
+            Occasional workshops, play days, and performances. <a class="link" href={url('/events')}>Events</a>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16" aria-labelledby="join-heading">
+      <h2 id="join-heading" class="text-2xl md:text-3xl">Membership</h2>
+      <div class="max-w-measure space-y-4">
+        <p class="text-lg">
+          Annual dues are <strong>${dues.adult}</strong>, or <strong>${dues.student}</strong> for students.
+        </p>
+        <p class="text-ink-soft">
+          Visitors are always welcome to come to a meeting before deciding to join. To join or renew, come to any
+          meeting or <a class="link" href={url('/contact')}>contact us</a>.
         </p>
       </div>
-    </div>
+    </section>
 
-    <!-- Leadership -->
-    <div>
-      <h2 class="font-heading text-2xl font-bold text-primary-900 mb-4">Leadership</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {leadership.map((person) => (
-          <div class="bg-white rounded-lg p-4 border border-primary-200">
-            <p class="font-semibold text-primary-900">{person.name}</p>
-            <p class="text-sm text-primary-500">{person.role}</p>
-            {person.bio && <p class="text-sm text-primary-600 mt-1">{person.bio}</p>}
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
+    <section class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16" aria-labelledby="people-heading">
+      <h2 id="people-heading" class="text-2xl md:text-3xl">Who runs things</h2>
+      <ul class="divide-y divide-rule border-y border-rule">
+        {
+          leadership.map((person) => (
+            <li class="grid gap-1 py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
+              <div>
+                <p class="font-display text-xl">{person.name}</p>
+                <p class="text-rubric">{person.role}</p>
+              </div>
+              <p class="text-ink-soft">{person.bio}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
 </BaseLayout>

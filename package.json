@@ -7,17 +7,34 @@
     "dev:cms": "npx decap-server",
     "build": "astro check && astro build",
     "preview": "astro preview",
+    "test": "vitest run",
+    "check:contrast": "node scripts/check-contrast.ts",
+    "verify": "npm test && npm run check:contrast && npm run build",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
     "@tailwindcss/typography": "^0.5.20",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.3.2",
-    "tailwindcss": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "satteri": "^0.11.7",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6"
   },
   "devDependencies": {
-    "decap-server": "3.11.0"
+    "decap-server": "3.12.1",
+    "fast-check": "^5.0.1",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@astrojs/astro2tsx": {
+      "@emnapi/core": "2.0.0-beta.3",
+      "@emnapi/runtime": "2.0.0-beta.3"
+    }
   }
 }
